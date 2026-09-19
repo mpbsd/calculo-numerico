@@ -1,6 +1,6 @@
-#include "matrix.h"
+#include "linearsystems.h"
 
-void allocate(double*** X, int n)
+void matrixmalloc(double*** X, int n)
 {
   int i;
 
@@ -11,7 +11,7 @@ void allocate(double*** X, int n)
   }
 }
 
-void deallocate(double*** X, int n)
+void matrixfree(double*** X, int n)
 {
   int i;
 
@@ -22,7 +22,7 @@ void deallocate(double*** X, int n)
   free(*X);
 }
 
-void prettyprint(char* label, double** X, int n)
+void matrixprint(char* label, double** X, int n)
 {
   int i;
   int j;
@@ -49,7 +49,7 @@ void matrixsum(double** X, double** Y, double*** R, int n)
   }
 }
 
-void scalarproduct(double c, double** X, double*** R, int n)
+void matrixprodbyscalar(double c, double** X, double*** R, int n)
 {
   int i;
   int j;
@@ -61,7 +61,7 @@ void scalarproduct(double c, double** X, double*** R, int n)
   }
 }
 
-void matrixproduct(double** X, double** Y, double*** R, int n)
+void matrixprodbymatrix(double** X, double** Y, double*** R, int n)
 {
   int i;
   int j;
@@ -77,7 +77,7 @@ void matrixproduct(double** X, double** Y, double*** R, int n)
   }
 }
 
-double decompose(double** A, double*** P, double*** L, double*** U, int n)
+double pludecomposition(double** A, double*** P, double*** L, double*** U, int n)
 {
   int i;
   int j;
@@ -91,7 +91,7 @@ double decompose(double** A, double*** P, double*** L, double*** U, int n)
   double t;
 
   pivot = malloc(n * sizeof(int));
-  allocate(&B, n);
+  matrixmalloc(&B, n);
 
   for (i = 0; i <= n - 1; i++) {
     pivot[i] = i;
@@ -147,7 +147,99 @@ double decompose(double** A, double*** P, double*** L, double*** U, int n)
   }
 
   free(pivot);
-  deallocate(&B, n);
+  matrixfree(&B, n);
+
+  return d;
+}
+
+void matrixtranspose(double** X, double*** R, int n)
+{
+  int i;
+  int j;
+
+  for (i = 0; i <= n - 1; i++) {
+    for (j = 0; j <= n - 1; j++) {
+      (*R)[i][j] = X[j][i];
+    }
+  }
+}
+
+bool_t matrixissymmetric(double** A, int n)
+{
+  int i;
+  int j;
+  int b = 1;
+
+  for (i = 0; i <= n - 1; i++) {
+    for (j = i; j <= n - 1; j++) {
+      b *= (A[i][j] == A[j][i]) ? 1 : 0;
+    }
+  }
+
+  return (b == 1) ? T : F;
+}
+
+double sqrt(double x)
+{
+  double y = 1.0;
+  int n = 0;
+
+  if (x >= 0) {
+    while (ABS(y * y - x) >= TOLERANCE && n <= MAXITER) {
+      y = 0.5 * (y + x / y);
+      n += 1;
+    }
+  } else {
+    y = -1.0;
+  }
+
+  return y;
+}
+
+double choleskydecomposition(double** A, double*** L, int n)
+{
+  double d = 1.0;
+  double r;
+  double s;
+  double t;
+  int i;
+  int j;
+  int k;
+
+  for (i = 0; i <= n - 1; i++) {
+    for (j = 0; j <= n - 1; j++) {
+      (*L)[i][j] = A[i][j];
+    }
+  }
+
+  for (j = 0; j <= n - 1; j++) {
+    s = 0.0;
+    for (k = 0; k <= j - 2; k++) {
+      s += (*L)[j][k] * (*L)[j][k];
+    }
+    t = (*L)[j][j] - s;
+    if (t > 0) {
+      (*L)[j][j] = sqrt(t);
+      r = 1.0 / (*L)[j][j];
+      d *= t;
+    } else {
+      printf("A matriz informada não é positiva definida.\n");
+      exit(EXIT_FAILURE);
+    }
+    for (i = j + 1; i <= n - 1; i++) {
+      s = 0.0;
+      for (k = 0; k <= j - 2; k++) {
+        s += (*L)[i][k] * (*L)[j][k];
+      }
+      (*L)[i][j] = ((*L)[i][j] - s) * r;
+    }
+  }
+
+  for (i = 0; i <= n - 1; i++) {
+    for (j = i + 1; j <= n - 1; j++) {
+      (*L)[i][j] = 0.0;
+    }
+  }
 
   return d;
 }
