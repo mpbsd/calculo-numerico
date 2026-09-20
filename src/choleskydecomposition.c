@@ -26,16 +26,20 @@ int main(void)
 
   detA = choleskydecomposition(A, &L, N);
 
-  matrixprint("A", A, N);
-  matrixprint("L", L, N);
+  if (detA > 0) {
+    matrixprint("A", A, N);
+    matrixprint("L", L, N);
 
-  matrixtranspose(L, &R, N);
-  matrixprodbymatrix(L, R, &S, N);
-  matrixprodbyscalar(-1.0, S, &R, N);
-  matrixsum(A, R, &S, N);
+    matrixtranspose(L, &R, N);
+    matrixprodbymatrix(L, R, &S, N);
+    matrixprodbyscalar(-1.0, S, &R, N);
+    matrixsum(A, R, &S, N);
 
-  matrixprint("A-LL^t", S, N);
-  printf("\ndet(A) = %f\n", detA);
+    matrixprint("A-LL^t", S, N);
+    printf("\ndet(A) = %f\n\n", detA);
+  } else {
+    printf("A matriz informada não é positiva definida.\n");
+  }
 
   matrixfree(&A, N);
   matrixfree(&L, N);

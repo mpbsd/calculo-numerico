@@ -187,7 +187,7 @@ double sqrt(double x)
   if (x >= 0) {
     while (ABS(y * y - x) >= TOLERANCE && n <= MAXITER) {
       y = 0.5 * (y + x / y);
-      n += 1;
+      ++n;
     }
   } else {
     y = -1.0;
@@ -198,6 +198,7 @@ double sqrt(double x)
 
 double choleskydecomposition(double** A, double*** L, int n)
 {
+  double** B = NULL;
   double d = 1.0;
   double r;
   double s;
@@ -206,40 +207,45 @@ double choleskydecomposition(double** A, double*** L, int n)
   int j;
   int k;
 
+  matrixmalloc(&B, n);
+
   for (i = 0; i <= n - 1; i++) {
     for (j = 0; j <= n - 1; j++) {
-      (*L)[i][j] = A[i][j];
+      B[i][j] = A[i][j];
     }
   }
 
   for (j = 0; j <= n - 1; j++) {
     s = 0.0;
-    for (k = 0; k <= j - 2; k++) {
-      s += (*L)[j][k] * (*L)[j][k];
+    for (k = 0; k <= j - 1; k++) {
+      s += B[j][k] * B[j][k];
     }
-    t = (*L)[j][j] - s;
+    t = B[j][j] - s;
     if (t > 0) {
-      (*L)[j][j] = sqrt(t);
-      r = 1.0 / (*L)[j][j];
+      B[j][j] = sqrt(t);
+      r = 1.0 / B[j][j];
       d *= t;
-    } else {
-      printf("A matriz informada não é positiva definida.\n");
-      exit(EXIT_FAILURE);
-    }
-    for (i = j + 1; i <= n - 1; i++) {
-      s = 0.0;
-      for (k = 0; k <= j - 2; k++) {
-        s += (*L)[i][k] * (*L)[j][k];
+      for (i = j + 1; i <= n - 1; i++) {
+        s = 0.0;
+        for (k = 0; k <= j - 1; k++) {
+          s += B[i][k] * B[j][k];
+        }
+        B[i][j] = (B[i][j] - s) * r;
       }
-      (*L)[i][j] = ((*L)[i][j] - s) * r;
+    } else {
+      d = -1.0;
     }
   }
 
-  for (i = 0; i <= n - 1; i++) {
-    for (j = i + 1; j <= n - 1; j++) {
-      (*L)[i][j] = 0.0;
+  if (d > 0) {
+    for (i = 0; i <= n - 1; i++) {
+      for (j = 0; j <= n - 1; j++) {
+        (*L)[i][j] = (i < j) ? 0.0 : B[i][j];
+      }
     }
   }
+
+  matrixfree(&B, n);
 
   return d;
 }
