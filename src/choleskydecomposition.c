@@ -24,10 +24,11 @@ int main(void)
   A[2][1] =  4.0;
   A[2][2] = 10.0;
 
+  matrixprint("A", A, N);
+
   detA = choleskydecomposition(A, &L, N);
 
   if (detA > 0) {
-    matrixprint("A", A, N);
     matrixprint("L", L, N);
 
     matrixtranspose(L, &R, N);
