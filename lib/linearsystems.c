@@ -164,7 +164,7 @@ void matrixtranspose(double** X, double*** R, int n)
   }
 }
 
-bool_t matrixissymmetric(double** A, int n)
+int matrixissymmetric(double** A, int n)
 {
   int i;
   int j;
@@ -176,7 +176,7 @@ bool_t matrixissymmetric(double** A, int n)
     }
   }
 
-  return (b == 1) ? T : F;
+  return b;
 }
 
 double sqrt(double x)

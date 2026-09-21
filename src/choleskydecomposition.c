@@ -28,7 +28,8 @@ int main(void)
 
   detA = choleskydecomposition(A, &L, N);
 
-  if (detA > 0) {
+  if (matrixissymmetric(A, N) && detA > 0) {
+    printf("\ndet(A) = %f\n", detA);
     matrixprint("L", L, N);
 
     matrixtranspose(L, &R, N);
@@ -37,7 +38,6 @@ int main(void)
     matrixsum(A, R, &S, N);
 
     matrixprint("A-LL^t", S, N);
-    printf("\ndet(A) = %f\n\n", detA);
   } else {
     printf("A matriz informada não é positiva definida.\n");
   }
