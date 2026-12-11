@@ -10,8 +10,8 @@ void dec2vec(double x, int b, int* X, int n);
 
 int main(void)
 {
-  double x = 0.212;
-  int b = 3;
+  double x = 0.989599;
+  int b = 6;
   int* X = NULL;
   int n = 6;
   int i;
